@@ -40,7 +40,7 @@
         "summary": "List transactions",
         "parameters": [
           {
-            "name": "orgId",
+            "name": "org-id",
             "in": "header",
             "required": true,
             "schema": {
@@ -293,7 +293,7 @@
         "summary": "List attachments",
         "parameters": [
           {
-            "name": "orgId",
+            "name": "org-id",
             "in": "header",
             "required": true,
             "schema": {
@@ -687,6 +687,9 @@
         "type": "object",
         "required": ["orgId", "serviceProviderId", "type", "filename"],
         "properties": {
+          "orgId": {
+            "type": "integer"
+          },
           "serviceProviderId": {
             "type": "string"
           },
@@ -787,8 +790,9 @@
     "securitySchemes": {
       "ApiKeyAuth": {
         "type": "apiKey",
-        "name": "x-api-key",
-        "in": "header"
+        "name": "authorization",
+        "in": "header",
+        "description": "Send `apikey <key>` for user auth, or the system key (no prefix) with `user-id: SYSTEM`."
       }
     }
   },

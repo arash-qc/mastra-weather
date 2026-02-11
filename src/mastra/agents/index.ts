@@ -1,8 +1,9 @@
 import { Agent } from '@mastra/core/agent';
-import { weatherTool } from '../tools';
+import { getTransactionTool, listTransactionsTool, transactionSummaryTool, weatherTool } from '../tools';
 import { scorers } from '../scorers';
 import { LibSQLStore } from '@mastra/libsql';
 import { Memory } from '@mastra/memory';
+import { bedrock } from '@ai-sdk/amazon-bedrock';
 
 // Initialize memory with LibSQLStore for persistence
 const memory = new Memory({
@@ -54,5 +55,30 @@ export const weatherAgent = new Agent({
         rate: 1,
       },
     },
+  },
+});
+
+export const queryAgent = new Agent({
+  id: 'query-agent',
+  name: 'SAH Query Agent',
+  instructions: `
+You answer questions about transactions using the available read tools.
+
+- Prefer transaction-summary for grouped/aggregate questions. groupBy must be a JSON array string, e.g. ["status"].
+- Use list-transactions for filtered lists (supports AG Grid filters/sort in query).
+- Use get-transaction when the user provides a transaction id.
+- If required inputs are missing (orgId/env/auth), ask for them.
+- Be concise; include key stats, outliers, and anomalies when useful.
+`,
+  model: bedrock(
+    process.env.QUERY_AGENT_BEDROCK_INFERENCE_PROFILE_ID ||
+      process.env.QUERY_AGENT_BEDROCK_MODEL_ID ||
+      'au.anthropic.claude-sonnet-4-5-20250929-v1:0',
+  ),
+  tools: { listTransactionsTool, getTransactionTool, transactionSummaryTool },
+  memory,
+  scorers: {
+    toolCallAppropriateness: { scorer: scorers.toolCallAppropriatenessScorer, sampling: { type: 'ratio', rate: 1 } },
+    completeness: { scorer: scorers.completenessScorer, sampling: { type: 'ratio', rate: 1 } },
   },
 });

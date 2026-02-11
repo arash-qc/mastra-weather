@@ -13,6 +13,7 @@
   "description": "One Agent, one Workflow, one Tool, and some Scorers to bring you the weather in your city.",
   "type": "module",
   "dependencies": {
+    "@ai-sdk/amazon-bedrock": "^4.0.55",
     "@mastra/core": "latest",
     "@mastra/evals": "latest",
     "@mastra/libsql": "latest",

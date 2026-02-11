@@ -1,0 +1,800 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SAH Transactions API",
+    "version": "1.0.0",
+    "description": "Comprehensive platform for managing healthcare service delivery records, financial transactions, and related documentation to support accurate claims processing and reconciliation."
+  },
+  "servers": [
+    {
+      "url": "https://stage-api.quickclaim.io/sah/tx",
+      "description": "Staging environment"
+    },
+    {
+      "url": "https://api.quickclaim.io/sah/tx",
+      "description": "Production environment"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Transactions",
+      "description": "Aged care service transactions operations"
+    },
+    {
+      "name": "TransactionDrafts",
+      "description": "Draft transaction management"
+    },
+    {
+      "name": "Invoices",
+      "description": "Invoice management operations"
+    },
+    {
+      "name": "Attachments",
+      "description": "Attachment management operations"
+    }
+  ],
+  "paths": {
+    "/transaction": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "List transactions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Create a transaction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transaction/{id}": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "Get transaction details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transaction/cancel": {
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Cancel transactions",
+        "parameters": [
+          {
+            "name": "org-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cancellationReason"],
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Array of transaction IDs to cancel"
+                  },
+                  "filters": {
+                    "type": "object",
+                    "description": "Filter criteria to select transactions for cancellation"
+                  },
+                  "cancellationReason": {
+                    "type": "string",
+                    "description": "Mandatory explanation for cancellation",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cancellation request accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionDraftSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid cancellation request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Missing required cancellation reason",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        "security": [{"ApiKeyAuth": []}]
+      }
+    },
+    "/transaction/submit": {
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Submit transactions for processing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transactions submitted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionDraftSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid submit request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition failed - invalid transactions present",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invoice": {
+      "get": {
+        "tags": ["Invoices"],
+        "summary": "List invoices",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invoice/{id}": {
+      "get": {
+        "tags": ["Invoices"],
+        "summary": "Get invoice details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attachment": {
+      "get": {
+        "tags": ["Attachments"],
+        "summary": "List attachments",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Attachments"],
+        "summary": "Create an attachment record with upload URL",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttachment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Attachment record created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attachment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attachment/{id}": {
+      "get": {
+        "tags": ["Attachments"],
+        "summary": "Get attachment details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attachment"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Attachments"],
+        "summary": "Delete an attachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment deleted successfully"
+          }
+        }
+      }
+    },
+    "/attachment/{id}/link": {
+      "post": {
+        "tags": ["Attachments"],
+        "summary": "Link attachment to transactions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkAttachment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully linked attachments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transaction-draft/submit": {
+      "post": {
+        "tags": ["TransactionDrafts"],
+        "summary": "Submit transaction drafts for processing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTransactionDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Drafts submitted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionDraftSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid submit request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition failed - invalid drafts present",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TransactionDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "INVALID", "PENDING", "READY", "CLOSED"]
+          },
+          "validationError": {
+            "type": "string"
+          },
+          "s3FilePath": {
+            "type": "string"
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "integer"
+          },
+          "serviceProviderId": {
+            "type": "string"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "INVALID", "APPROVED", "PENDING_SUBMISSION", "SUBMITTED", "REJECTED", "CLAIMING", "COMPLETED", "CANCELLED"],
+            "description": "Transaction lifecycle state. REJECTED indicates a failed submission that will be retried automatically during business hours (Mon-Fri 9AM-7PM AEST)"
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateTransaction": {
+        "type": "object",
+        "required": ["orgId", "serviceProviderId", "deliveryDate"],
+        "properties": {
+          "orgId": {
+            "type": "integer"
+          },
+          "serviceProviderId": {
+            "type": "string"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "TransactionListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          }
+        }
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "sahInvoiceId": {
+            "type": "string"
+          }
+        }
+      },
+      "InvoiceListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Invalid orgId format"
+          },
+          "version": {
+            "type": "string",
+            "description": "API version handling the request",
+            "example": "1.0.0"
+          }
+        }
+      },
+      "SubmitTransactionDraft": {
+        "type": "object",
+        "required": ["orgId"],
+        "properties": {
+          "orgId": {
+            "type": "integer"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "submitAll": {
+            "type": "boolean"
+          }
+        },
+        "oneOf": [
+          {
+            "required": ["fileName"]
+          },
+          {
+            "required": ["id"]
+          },
+          {
+            "required": ["submitAll"]
+          }
+        ]
+      },
+      "SubmitTransaction": {
+        "type": "object",
+        "required": ["orgId"],
+        "properties": {
+          "orgId": {
+            "type": "integer"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of transaction IDs to submit"
+          },
+          "submitAll": {
+            "type": "boolean",
+            "description": "Submit all eligible transactions. System will automatically retry failed submissions every hour during business hours (Mon-Fri 9AM-7PM AEST)"
+          }
+        },
+        "oneOf": [
+          {
+            "required": ["ids"]
+          },
+          {
+            "required": ["submitAll"]
+          }
+        ]
+      },
+      "Attachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "integer"
+          },
+          "serviceProviderId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["INVOICE", "PRESC", "QUOTE", "RECEIPT", "OTHER"]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "s3FilePath": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["WAITING_UPLOAD", "OPEN", "INVALID", "READY", "PENDING_SUBMISSION", "FAILED", "SUBMITTED"]
+          },
+          "errorMessage": {
+            "type": "string"
+          },
+          "sahAttachmentId": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateAttachment": {
+        "type": "object",
+        "required": ["orgId", "serviceProviderId", "type", "filename"],
+        "properties": {
+          "serviceProviderId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["INVOICE", "PRESC", "QUOTE", "RECEIPT", "OTHER"]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string",
+            "default": "application/pdf"
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "LinkAttachment": {
+        "type": "object",
+        "required": ["transactionIds"],
+        "properties": {
+          "transactionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "LinkResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "attachmentId": {
+                "type": "string"
+              },
+              "linkedTransactionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "AttachmentListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          }
+        }
+      },
+      "TransactionDraftSubmitResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Processed {count} transaction(s): {X} submitted, {Y} rejected, {Z} failed - will retry"
+          },
+          "submittedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of successfully submitted transaction IDs"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Total number of transactions processed"
+          },
+          "successCount": {
+            "type": "integer",
+            "description": "Number of successfully submitted transactions"
+          },
+          "rejectedCount": {
+            "type": "integer",
+            "description": "Number of rejected submissions (client errors)"
+          },
+          "failedCount": {
+            "type": "integer",
+            "description": "Number of failed submissions (server errors) that will be retried"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}

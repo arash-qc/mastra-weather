@@ -1,5 +1,6 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
+export { getTransactionTool, listTransactionsTool, transactionSummaryTool } from './transactions';
 
 interface GeocodingResponse {
   results: {

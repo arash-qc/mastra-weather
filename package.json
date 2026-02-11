@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "mastra dev"
+    "dev": "CHOKIDAR_USEPOLLING=1 mastra dev"
   },
   "keywords": [],
   "author": "",
@@ -15,10 +15,13 @@
   "dependencies": {
     "@mastra/core": "latest",
     "@mastra/evals": "latest",
-    "@mastra/loggers": "latest",
     "@mastra/libsql": "latest",
+    "@mastra/loggers": "latest",
     "@mastra/memory": "latest",
     "@mastra/observability": "latest",
+    "lodash": "^4.17.23",
+    "moment": "^2.30.1",
+    "moment-timezone": "^0.6.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
